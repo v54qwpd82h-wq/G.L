@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tikomik Studio — Créez des animations professionnelles</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F0A1E;--bg2:#160D2A;--surface:#1E1435;--surface2:#261A40;
+  --border:rgba(180,130,255,0.18);--border2:rgba(255,210,80,0.2);
+  --purple:#8B5CF6;--purple2:#A78BFA;--violet:#6D28D9;
+  --gold:#F59E0B;--gold2:#FCD34D;--blue:#3B82F6;--sky:#60A5FA;
+  --white:#FAFAFA;--muted:rgba(250,250,250,0.55);--dimmer:rgba(250,250,250,0.3);
+  --font:'Plus Jakarta Sans',sans-serif;--title:'Syne',sans-serif;
+  --glow-purple:0 0 40px rgba(139,92,246,0.3);--glow-gold:0 0 30px rgba(245,158,11,0.25);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--white);overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--purple);border-radius:3px}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 10% 20%,rgba(109,40,217,0.18) 0%,transparent 55%),
+  radial-gradient(ellipse 60% 70% at 90% 80%,rgba(245,158,11,0.1) 0%,transparent 55%),
+  radial-gradient(ellipse 50% 40% at 50% 10%,rgba(59,130,246,0.08) 0%,transparent 50%)}
+
+/* LANG MODAL */
+#langModal{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0F0A1E 0%,#1A0D35 50%,#0A0A1E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
+.lm-logo{font-family:var(--title);font-size:2.6rem;font-weight:800;background:linear-gradient(135deg,#F59E0B 0%,#A78BFA 50%,#60A5FA 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;line-height:1.15}
+.lm-tagline{font-size:1rem;color:var(--muted);letter-spacing:0.04em;text-align:center}
+.lm-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.lm-btn{padding:14px 36px;border-radius:50px;background:rgba(255,255,255,0.05);border:1.5px solid rgba(139,92,246,0.4);color:var(--white);font-family:var(--font);font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.3s}
+.lm-btn:hover{background:rgba(139,92,246,0.2);border-color:var(--purple2);transform:translateY(-2px);box-shadow:var(--glow-purple)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:68px;background:rgba(15,10,30,0.85);border-bottom:1px solid var(--border);backdrop-filter:blur(24px)}
+.nav-logo{font-family:var(--title);font-size:1.25rem;font-weight:800;background:linear-gradient(90deg,var(--gold),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;transition:color 0.2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;background:var(--gold);border-radius:2px;transform:scaleX(0);transition:transform 0.25s;transform-origin:left}
+.nav-links a:hover{color:var(--white)}.nav-links a:hover::after{transform:scaleX(1)}
+.nav-cta{padding:10px 26px;border-radius:50px;border:none;background:linear-gradient(135deg,var(--gold),#E07B00);color:#0F0A1E;font-family:var(--font);font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 4px 20px rgba(245,158,11,0.35)}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(245,158,11,0.5)}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer}
+.burger span{width:24px;height:2px;background:var(--white);border-radius:2px}
+.mob-menu{display:none;position:fixed;inset:0;z-index:98;background:rgba(15,10,30,0.97);backdrop-filter:blur(30px);flex-direction:column;align-items:center;justify-content:center;gap:32px}
+.mob-menu.open{display:flex}
+.mob-close{position:absolute;top:22px;right:24px;font-size:1.6rem;cursor:pointer;color:var(--muted)}
+.mob-menu a{font-family:var(--title);font-size:1.4rem;font-weight:700;color:var(--white);text-decoration:none}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:90px 5% 60px}
+.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;max-width:1200px;width:100%}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 18px;border-radius:50px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);font-size:0.8rem;font-weight:600;color:var(--gold2);margin-bottom:24px;animation:fadeUp 0.8s ease both}
+.hero-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.7)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{from{background-position:0%}to{background-position:200%}}
+.hero-title{font-family:var(--title);font-size:clamp(2.2rem,4.5vw,4rem);font-weight:800;line-height:1.08;margin-bottom:20px;animation:fadeUp 0.9s ease 0.15s both}
+.hero-title em{display:block;font-style:normal;background:linear-gradient(90deg,#F59E0B 0%,#A78BFA 50%,#60A5FA 100%);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 5s linear infinite}
+.hero-sub{font-size:1.05rem;color:var(--muted);line-height:1.7;max-width:480px;margin-bottom:36px;animation:fadeUp 0.9s ease 0.3s both}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp 0.9s ease 0.45s both}
+.btn-primary{padding:14px 34px;border-radius:50px;border:none;background:linear-gradient(135deg,var(--gold),#C06000);color:#0F0A1E;font-family:var(--font);font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 6px 24px rgba(245,158,11,0.4)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(245,158,11,0.55)}
+.btn-outline{padding:14px 34px;border-radius:50px;border:1.5px solid rgba(167,139,250,0.45);background:transparent;color:var(--white);font-family:var(--font);font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.3s}
+.btn-outline:hover{border-color:var(--purple2);background:rgba(139,92,246,0.1);transform:translateY(-2px)}
+.hero-scene{animation:fadeUp 1s ease 0.5s both}
+.scene-frame{width:100%;aspect-ratio:4/3;background:linear-gradient(160deg,var(--surface) 0%,var(--bg2) 100%);border:1px solid var(--border);border-radius:20px;position:relative;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(139,92,246,0.1),var(--glow-purple)}
+.scene-sky{position:absolute;top:0;left:0;right:0;bottom:45%;background:linear-gradient(180deg,#0A0620 0%,#130820 100%)}
+.scene-floor{position:absolute;top:55%;left:0;right:0;bottom:0;background:linear-gradient(0deg,#050312 0%,#0B0620 100%);overflow:hidden}
+.scene-floor::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(139,92,246,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,0.1) 1px,transparent 1px);background-size:36px 36px;transform:perspective(300px) rotateX(55deg);transform-origin:bottom}
+.scene-horizon{position:absolute;top:55%;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--purple),var(--gold),transparent);box-shadow:0 0 20px rgba(139,92,246,0.5)}
+.scene-glow{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,0.12) 0%,transparent 70%);pointer-events:none}
+.scene-char{position:absolute;bottom:36%;left:50%;transform:translateX(-50%);animation:charFloat 3.5s ease-in-out infinite;filter:drop-shadow(0 16px 40px rgba(139,92,246,0.3))}
+@keyframes charFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-10px)}}
+.scene-bubble{position:absolute;top:8%;right:5%;background:#FEFEFE;color:#1A1A2E;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:0.78rem;font-weight:600;max-width:150px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,0.4);font-family:var(--font)}
+.scene-bubble::after{content:'';position:absolute;bottom:-9px;right:12px;border:9px solid transparent;border-top-color:#FEFEFE;border-bottom:none}
+.scene-hud{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;gap:5px}
+.hud-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(0,0,0,0.55);border:1px solid rgba(139,92,246,0.3);border-radius:20px;font-size:0.65rem;font-weight:700;color:var(--purple2);letter-spacing:0.06em;backdrop-filter:blur(8px)}
+.hud-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:pulse 1s infinite}
+.scene-footer{position:absolute;bottom:0;left:0;right:0;height:38px;background:rgba(15,10,30,0.8);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:8px;backdrop-filter:blur(10px)}
+.sf-btn{padding:5px 14px;border-radius:20px;border:1px solid rgba(139,92,246,0.3);background:transparent;color:var(--purple2);font-family:var(--font);font-size:0.72rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.sf-btn:hover,.sf-btn.active{background:rgba(139,92,246,0.15);border-color:var(--purple2)}
+.sf-btn.active{color:var(--gold);border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.1)}
+
+/* SECTION HEADER */
+.s-head{text-align:center;margin-bottom:56px}
+.s-label{display:inline-flex;align-items:center;gap:8px;font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold2);margin-bottom:14px}
+.s-label::before,.s-label::after{content:'';display:inline-block;width:24px;height:1px;background:var(--gold);opacity:0.5}
+.s-title{font-family:var(--title);font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;margin-bottom:14px;line-height:1.15}
+.s-sub{font-size:1rem;color:var(--muted);max-width:520px;margin:0 auto;line-height:1.7}
+
+/* STUDIO */
+.studio-shell{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.6),var(--glow-purple)}
+.studio-bar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+.sb-dots{display:flex;gap:8px}
+.sb-dot{width:12px;height:12px;border-radius:50%}
+.dot-r{background:#FF5F57}.dot-y{background:#FFBD2E}.dot-g{background:#28CA41}
+.sb-title{font-family:var(--title);font-size:0.78rem;font-weight:700;color:var(--muted);letter-spacing:0.06em}
+.sb-status{display:flex;align-items:center;gap:6px;font-size:0.72rem;font-weight:600;color:#28CA41}
+.sb-live{width:6px;height:6px;border-radius:50%;background:#28CA41;animation:pulse 0.8s infinite}
+.studio-layout{display:grid;grid-template-columns:220px 1fr 230px;min-height:600px}
+.sp-left{background:var(--surface2);border-right:1px solid var(--border);padding:18px;display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+.panel-title{font-size:0.68rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold2);padding-bottom:8px;border-bottom:1px solid var(--border2);margin-bottom:10px}
+.char-list{display:flex;flex-direction:column;gap:6px}
+.char-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1.5px solid transparent;background:rgba(255,255,255,0.03);cursor:pointer;transition:all 0.2s}
+.char-item:hover{background:rgba(139,92,246,0.08);border-color:rgba(139,92,246,0.25)}
+.char-item.active{background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.45)}
+.char-avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(139,92,246,0.35);background:var(--surface);display:flex;align-items:center;justify-content:center}
+.char-name{font-size:0.82rem;font-weight:700;color:var(--white);line-height:1.1}
+.char-type{font-size:0.67rem;color:var(--muted)}
+.scene-list{display:flex;flex-direction:column;gap:5px}
+.scene-item{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:10px;border:1.5px solid transparent;background:rgba(255,255,255,0.03);cursor:pointer;transition:all 0.2s;font-size:0.82rem;font-weight:500;color:var(--muted)}
+.scene-item:hover{background:rgba(245,158,11,0.07);border-color:rgba(245,158,11,0.2);color:var(--white)}
+.scene-item.active{background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.35);color:var(--gold2)}
+.scene-swatch{width:28px;height:20px;border-radius:6px;flex-shrink:0;border:1px solid rgba(255,255,255,0.1)}
+.sp-canvas{position:relative;overflow:hidden;background:#05030E;display:flex;flex-direction:column}
+.canvas-vp{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:440px;overflow:hidden}
+.cv-sky{position:absolute;top:0;left:0;right:0;bottom:45%;transition:background 0.6s;background:linear-gradient(180deg,#080418 0%,#100622 100%)}
+.cv-floor{position:absolute;top:55%;left:0;right:0;bottom:0;background:linear-gradient(0deg,#03020C 0%,#080418 100%);overflow:hidden}
+.cv-floor::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(139,92,246,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,0.1) 1px,transparent 1px);background-size:40px 40px;transform:perspective(500px) rotateX(62deg);transform-origin:bottom}
+.cv-horizon{position:absolute;top:55%;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--purple),var(--gold),transparent);box-shadow:0 0 18px rgba(139,92,246,0.5)}
+.cv-glow{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(109,40,217,0.1) 0%,transparent 70%);pointer-events:none}
+.cv-char{position:relative;z-index:5;animation:cvFloat 3.5s ease-in-out infinite;filter:drop-shadow(0 20px 50px rgba(139,92,246,0.2))}
+@keyframes cvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.cv-char.speaking{filter:drop-shadow(0 20px 50px rgba(139,92,246,0.4)) drop-shadow(0 0 35px rgba(139,92,246,0.4))}
+.cv-char.speaking::before{content:'';position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(139,92,246,0.4);animation:speakRing 0.5s ease-in-out infinite alternate}
+@keyframes speakRing{from{transform:scale(0.94);opacity:0.4}to{transform:scale(1.06);opacity:1}}
+.cv-speech{position:absolute;top:5%;right:4%;z-index:20;background:#FEFEFE;color:#1A1A2E;border-radius:16px 16px 4px 16px;padding:12px 14px;font-family:var(--font);font-size:0.76rem;font-weight:600;max-width:165px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,0.4);transition:all 0.3s}
+.cv-speech::after{content:'';position:absolute;bottom:-9px;right:12px;border:9px solid transparent;border-top-color:#FEFEFE;border-bottom:none}
+.cv-hud{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;gap:5px;z-index:10}
+.canvas-toolbar{background:var(--surface2);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:50px;border:1.5px solid var(--border);background:rgba(255,255,255,0.04);color:var(--white);font-family:var(--font);font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.tb-btn:hover{background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.4)}
+.tb-btn.gold{background:linear-gradient(135deg,var(--gold),#C06000);border-color:transparent;color:#0F0A1E;font-weight:700;box-shadow:0 4px 16px rgba(245,158,11,0.35)}
+.tb-btn.gold:hover{transform:scale(1.04);box-shadow:0 6px 24px rgba(245,158,11,0.5)}
+.progress-bar{flex:1;min-width:60px;height:5px;background:rgba(255,255,255,0.08);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--purple),var(--gold));border-radius:10px;transition:width 0.25s}
+.sp-right{background:var(--surface2);border-left:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.textarea-field{width:100%;background:rgba(0,0,0,0.3);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--white);font-family:var(--font);font-size:0.88rem;line-height:1.55;resize:none;outline:none;transition:border-color 0.2s}
+.textarea-field:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,0.1)}
+.textarea-field::placeholder{color:var(--dimmer)}
+.lang-btns{display:flex;gap:6px}
+.lang-btn{flex:1;padding:8px 4px;text-align:center;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:var(--font);font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.lang-btn.active{background:rgba(245,158,11,0.12);border-color:var(--gold);color:var(--gold2)}
+.voice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.voice-btn{padding:10px 6px;border-radius:12px;border:1.5px solid var(--border);background:rgba(0,0,0,0.2);color:var(--muted);font-family:var(--font);font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.voice-btn .icon{font-size:1.2rem;line-height:1}
+.voice-btn:hover{border-color:rgba(139,92,246,0.4);background:rgba(139,92,246,0.08);color:var(--white)}
+.voice-btn.male-active{background:rgba(96,165,250,0.12);border-color:#60A5FA;color:#60A5FA}
+.voice-btn.female-active{background:rgba(244,114,182,0.12);border-color:#F472B6;color:#F472B6}
+.voice-btn.robot-active{background:rgba(0,229,255,0.1);border-color:#00E5FF;color:#00E5FF}
+.wave-display{background:rgba(0,0,0,0.3);border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;min-height:40px;overflow:hidden}
+.wave-label{font-size:0.7rem;font-weight:700;color:var(--muted);flex-shrink:0;letter-spacing:0.06em}
+.wave-bars{display:flex;gap:3px;align-items:center;flex:1}
+.wave-bars span{width:3px;border-radius:2px;background:var(--purple2);opacity:0.4;transition:height 0.1s}
+.wave-bars.playing span{opacity:1;animation:waveUp 0.4s ease-in-out infinite alternate}
+.wave-bars.playing span:nth-child(2){animation-delay:0.1s}
+.wave-bars.playing span:nth-child(3){animation-delay:0.2s}
+.wave-bars.playing span:nth-child(4){animation-delay:0.05s}
+.wave-bars.playing span:nth-child(5){animation-delay:0.15s}
+.wave-bars.playing span:nth-child(6){animation-delay:0.25s}
+.wave-bars.playing span:nth-child(7){animation-delay:0.08s}
+.wave-bars.playing span:nth-child(8){animation-delay:0.18s}
+@keyframes waveUp{from{height:4px}to{height:20px}}
+.speak-btn{width:100%;padding:13px;border-radius:50px;border:none;background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;font-family:var(--font);font-size:0.88rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 4px 20px rgba(139,92,246,0.4);display:flex;align-items:center;justify-content:center;gap:8px}
+.speak-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(139,92,246,0.6)}
+.stop-btn{width:100%;padding:10px;border-radius:50px;border:1.5px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.07);color:#EF4444;font-family:var(--font);font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.25s;display:flex;align-items:center;justify-content:center;gap:6px}
+.stop-btn:hover{background:rgba(239,68,68,0.15)}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px;border-radius:20px;overflow:hidden;border:1px solid var(--border)}
+.feat-card{background:var(--surface);padding:36px 30px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden;transition:background 0.3s}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--purple),transparent);opacity:0;transition:opacity 0.3s}
+.feat-card:hover{background:var(--surface2)}.feat-card:hover::before{opacity:1}
+.feat-num{font-family:var(--title);font-size:0.7rem;font-weight:800;color:var(--gold);letter-spacing:0.14em;margin-bottom:16px;opacity:0.7}
+.feat-icon{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(245,158,11,0.12));border:1px solid rgba(139,92,246,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.feat-title{font-family:var(--title);font-size:1rem;font-weight:800;margin-bottom:10px;color:var(--white)}
+.feat-desc{font-size:0.9rem;color:var(--muted);line-height:1.65}
+
+/* CHARACTERS */
+.chars-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:50px}
+.char-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all 0.3s}
+.char-card:hover{border-color:var(--purple2);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,0.5),var(--glow-purple)}
+.cc-preview{height:155px;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden;padding-top:10px}
+.cc-bg{position:absolute;inset:0;background:linear-gradient(180deg,#0A0620 0%,#0E0828 100%)}
+.cc-glow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:120px;height:50px;border-radius:50%;filter:blur(20px)}
+.cc-char{position:relative;z-index:1;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.5))}
+.cc-info{padding:12px 14px;border-top:1px solid var(--border)}
+.cc-name{font-family:var(--title);font-size:0.75rem;font-weight:800;margin-bottom:2px;color:var(--white)}
+.cc-type{font-size:0.68rem;color:var(--muted)}
+.cc-badge{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:20px;font-size:0.6rem;font-weight:700;letter-spacing:0.06em;background:rgba(139,92,246,0.12);color:var(--purple2);border:1px solid rgba(139,92,246,0.2)}
+
+/* PLANS */
+.plans-grid{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-top:60px}
+.plan-card{width:350px;background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:44px 38px;position:relative;transition:all 0.3s}
+.plan-card.featured{border-color:var(--purple2);box-shadow:0 0 0 1px rgba(139,92,246,0.2),0 30px 80px rgba(0,0,0,0.5),var(--glow-purple)}
+.plan-popular{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--gold),#C06000);padding:5px 22px;border-radius:20px;font-family:var(--font);font-size:0.7rem;font-weight:700;color:#0F0A1E;white-space:nowrap}
+.plan-tier{font-family:var(--title);font-size:0.75rem;font-weight:800;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:22px}
+.plan-price{font-family:var(--title);font-size:3.4rem;font-weight:800;line-height:1;margin-bottom:4px}
+.plan-price sup{font-size:1.3rem;vertical-align:top;margin-top:12px;display:inline-block}
+.plan-htg{font-size:0.85rem;color:var(--muted);margin-bottom:28px}
+.plan-divider{height:1px;background:var(--border);margin-bottom:24px}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:34px}
+.plan-features li{display:flex;align-items:flex-start;gap:10px;font-size:0.9rem;color:var(--muted);line-height:1.5}
+.plan-features li::before{content:'✓';width:18px;height:18px;border-radius:6px;flex-shrink:0;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.3);display:inline-flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:var(--purple2);margin-top:1px}
+.plan-btn{width:100%;padding:14px;border-radius:50px;border:none;font-family:var(--font);font-size:0.92rem;font-weight:700;cursor:pointer;transition:all 0.3s}
+.plan-btn-outline{background:transparent;border:1.5px solid rgba(139,92,246,0.4);color:var(--white)}
+.plan-btn-outline:hover{border-color:var(--purple2);background:rgba(139,92,246,0.1)}
+.plan-btn-solid{background:linear-gradient(135deg,var(--gold),#C06000);color:#0F0A1E;box-shadow:0 6px 24px rgba(245,158,11,0.35)}
+.plan-btn-solid:hover{transform:translateY(-2px);box-shadow:0 10px 35px rgba(245,158,11,0.5)}
+
+/* FREE/PREMIUM */
+.fs-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px;margin:50px auto 0}
+.fs-card{padding:36px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);text-align:center}
+.fs-icon{font-size:2.5rem;margin-bottom:16px}
+.fs-title{font-family:var(--title);font-size:1.3rem;font-weight:800;margin-bottom:10px}
+.fs-desc{font-size:0.9rem;color:var(--muted);line-height:1.65;margin-bottom:20px}
+.fs-badge{display:inline-block;padding:6px 18px;border-radius:20px;font-size:0.8rem;font-weight:700}
+.fs-badge.free{background:rgba(96,165,250,0.12);color:#60A5FA;border:1px solid rgba(96,165,250,0.3)}
+.fs-badge.premium{background:rgba(245,158,11,0.12);color:var(--gold2);border:1px solid rgba(245,158,11,0.3)}
+.code-input-box{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.code-input{flex:1;min-width:140px;padding:10px 14px;border-radius:50px;border:1.5px solid rgba(245,158,11,0.3);background:rgba(0,0,0,0.3);color:var(--white);font-family:var(--font);font-size:0.9rem;outline:none;transition:border 0.2s}
+.code-input:focus{border-color:var(--gold)}
+.code-input::placeholder{color:var(--dimmer)}
+.code-submit{padding:10px 20px;border-radius:50px;border:none;background:linear-gradient(135deg,var(--gold),#C06000);color:#0F0A1E;font-family:var(--font);font-size:0.88rem;font-weight:700;cursor:pointer;transition:all 0.3s}
+.code-submit:hover{transform:scale(1.04);box-shadow:var(--glow-gold)}
+
+/* PAYMENT */
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:52px}
+.pay-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:26px 22px;text-align:center;cursor:pointer;transition:all 0.3s}
+.pay-card:hover{border-color:var(--purple2);transform:translateY(-4px);box-shadow:var(--glow-purple)}
+.pay-icon{margin-bottom:12px;font-size:2.4rem}
+.pay-name{font-family:var(--title);font-size:0.9rem;font-weight:800;margin-bottom:5px;color:var(--white)}
+.pay-detail{font-size:0.78rem;color:var(--muted);word-break:break-all}
+.wa-section{margin-top:52px;background:linear-gradient(135deg,rgba(37,211,102,0.07),rgba(139,92,246,0.05));border:1.5px solid rgba(37,211,102,0.2);border-radius:20px;padding:48px;text-align:center}
+.wa-section h3{font-family:var(--title);font-size:1.5rem;font-weight:800;margin-bottom:12px}
+.wa-section p{color:var(--muted);font-size:0.95rem;margin-bottom:30px;line-height:1.7;max-width:480px;margin-left:auto;margin-right:auto}
+.wa-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 38px;border-radius:50px;border:none;background:#25D366;color:#fff;font-family:var(--font);font-size:0.92rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all 0.3s;box-shadow:0 6px 24px rgba(37,211,102,0.35)}
+.wa-btn:hover{transform:translateY(-3px);box-shadow:0 10px 35px rgba(37,211,102,0.5)}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:64px 5% 40px}
+.footer-grid{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.ft-brand-name{font-family:var(--title);font-size:1.3rem;font-weight:800;color:var(--gold2);margin-bottom:14px}
+.ft-brand p{font-size:0.88rem;color:var(--muted);line-height:1.7}
+.ft-col h5{font-family:var(--title);font-size:0.7rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ft-col ul li a{color:var(--dimmer);text-decoration:none;font-size:0.88rem;transition:color 0.2s}
+.ft-col ul li a:hover{color:var(--white)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.footer-bottom p{font-size:0.82rem;color:var(--dimmer)}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;z-index:9999;background:var(--surface);border:1px solid var(--border);color:var(--white);padding:13px 24px;border-radius:50px;font-family:var(--font);font-size:0.88rem;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,0.4);opacity:0;transform:translateY(14px);transition:all 0.35s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.reveal{opacity:0;transform:translateY(24px);transition:all 0.65s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .nav-links,.nav-cta{display:none}.burger{display:flex}
+  .hero-inner{grid-template-columns:1fr;text-align:center}
+  .hero-sub{margin:0 auto 36px}.hero-btns{justify-content:center}
+  .hero-scene{max-width:480px;margin:0 auto}
+  .studio-layout{grid-template-columns:1fr}
+  .sp-left,.sp-right{border-right:none;border-left:none;border-bottom:1px solid var(--border)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .fs-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){.footer-grid{grid-template-columns:1fr}.plan-card{width:100%}}
+</style>
+</head>
+<body>
+
+<!-- LANG MODAL -->
+<div id="langModal">
+  <div class="lm-logo">Tikomik Studio</div>
+  <div class="lm-tagline">Chwazi lang ou · Choisir votre langue · Choose your language</div>
+  <div class="lm-btns">
+    <button class="lm-btn" onclick="chooseLang('ht')">🇭🇹 Kreyòl Ayisyen</button>
+    <button class="lm-btn" onclick="chooseLang('fr')">🇫🇷 Français</button>
+    <button class="lm-btn" onclick="chooseLang('en')">🇺🇸 English</button>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <span class="mob-close" onclick="closeMob()">✕</span>
+  <a href="#studio" onclick="closeMob()">Studio</a>
+  <a href="#features" onclick="closeMob()">Fonksyon</a>
+  <a href="#characters" onclick="closeMob()">Pèsonaj</a>
+  <a href="#plans" onclick="closeMob()">Plans</a>
+  <a href="#payment" onclick="closeMob()">Pèman</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="go('#hero')">Tikomik Studio</div>
+  <ul class="nav-links">
+    <li><a href="#studio">Studio</a></li>
+    <li><a href="#features">Fonksyon</a></li>
+    <li><a href="#characters">Pèsonaj</a></li>
+    <li><a href="#plans">Plans</a></li>
+    <li><a href="#payment">Pèman</a></li>
+  </ul>
+  <button class="nav-cta" onclick="go('#studio')">Kreye Gratis</button>
+  <div class="burger" onclick="document.getElementById('mobMenu').classList.add('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge"><div class="hero-badge-dot"></div>Platfòm AI Animasyon Nimewo 1</div>
+      <h1 class="hero-title">
+        Kreye Tikomik<br><em id="htTitle">Animées 3D</em><br>ak AI
+      </h1>
+      <p class="hero-sub" id="htSub">Chwazi yon pèsonaj 3D, ekri tèks ou, epi li pale natirèlman an Kreyòl, Fransè oubyen Anglè — tankou Plotagon.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="go('#studio')">▶ Kòmanse Gratis</button>
+        <button class="btn-outline" onclick="go('#features')">Dekouvri tout fonksyon →</button>
+      </div>
+    </div>
+    <div class="hero-scene">
+      <div class="scene-frame">
+        <div class="scene-sky"></div>
+        <div class="scene-floor"></div>
+        <div class="scene-horizon"></div>
+        <div class="scene-glow"></div>
+        <div class="scene-char" id="heroChar"></div>
+        <div class="scene-bubble">Bonjou! Mwen se yon Tikomik 3D AI! 🎬</div>
+        <div class="scene-hud">
+          <div class="hud-chip"><div class="hud-dot"></div> AI Aktif</div>
+          <div class="hud-chip" style="color:var(--purple2)">🎤 Vwa Prèt</div>
+        </div>
+        <div class="scene-footer">
+          <button class="sf-btn active">▶ Jwe</button>
+          <button class="sf-btn" onclick="go('#studio')">🎬 Studio</button>
+          <button class="sf-btn" onclick="go('#characters')">👤 Pèsonaj</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STUDIO -->
+<section id="studio" style="padding:100px 3%;background:var(--bg2)">
+  <div style="max-width:1380px;margin:0 auto">
+    <div class="s-head">
+      <div class="s-label">Studio AI</div>
+      <h2 class="s-title" id="stTitle">Editè Tikomik Pwofesyonèl</h2>
+      <p class="s-sub" id="stSub">Chwazi pèsonaj ou, ekri tèks ou — li pale otomatikman, bouch anime, san tèks sou ekran.</p>
+    </div>
+    <div class="studio-shell reveal">
+      <div class="studio-bar">
+        <div class="sb-dots"><div class="sb-dot dot-r"></div><div class="sb-dot dot-y"></div><div class="sb-dot dot-g"></div></div>
+        <div class="sb-title">Tikomik Studio — Editè AI v2.0</div>
+        <div class="sb-status"><div class="sb-live"></div> En ligne</div>
+      </div>
+      <div class="studio-layout">
+        <!-- LEFT -->
+        <div class="sp-left">
+          <div>
+            <div class="panel-title">Pèsonaj 3D</div>
+            <div class="char-list" id="charList"></div>
+          </div>
+          <div>
+            <div class="panel-title">Scèn</div>
+            <div class="scene-list" id="sceneList"></div>
+          </div>
+        </div>
+        <!-- CANVAS -->
+        <div class="sp-canvas">
+          <div class="canvas-vp">
+            <div class="cv-sky" id="cvSky"></div>
+            <div class="cv-floor"></div>
+            <div class="cv-horizon"></div>
+            <div class="cv-glow"></div>
+            <div class="cv-char" id="cvChar"></div>
+            <div class="cv-speech" id="cvSpeech">
+              <span id="speechPH" style="color:rgba(26,26,46,0.4);font-style:italic">Ekri tèks ou...</span>
+              <span id="speechTX" style="display:none"></span>
+            </div>
+            <div class="cv-hud">
+              <div class="hud-chip"><div class="hud-dot"></div> 3D Studio</div>
+              <div class="hud-chip" id="voiceChip" style="color:var(--purple2)">🎤 Vwa Prèt</div>
+            </div>
+          </div>
+          <div class="canvas-toolbar">
+            <button class="tb-btn" onclick="playAnim()">▶ Jwe</button>
+            <button class="tb-btn gold" onclick="generateVideo()">✨ Jenere Vidéo</button>
+            <button class="tb-btn" onclick="downloadVideo()">⬇ Telechaje HD</button>
+            <div class="progress-bar"><div class="progress-fill" id="pFill"></div></div>
+          </div>
+        </div>
+        <!-- RIGHT -->
+        <div class="sp-right">
+          <div>
+            <div class="panel-title">Tèks pou Pale</div>
+            <textarea class="textarea-field" id="userTxt" rows="4"
+              placeholder="Ekri sa ou vle pèsonaj ou di..."
+              oninput="updateBubble()">Bonjou! Mwen se yon pèsonaj 3D Tikomik AI. Mwen ka pale tout lang!</textarea>
+          </div>
+          <div>
+            <div class="panel-title">Lang</div>
+            <div class="lang-btns">
+              <button class="lang-btn active" onclick="setLang(this,'ht')">Kreyòl</button>
+              <button class="lang-btn" onclick="setLang(this,'fr')">Français</button>
+              <button class="lang-btn" onclick="setLang(this,'en')">English</button>
+            </div>
+          </div>
+          <div>
+            <div class="panel-title">Jenre Vwa</div>
+            <div class="voice-grid">
+              <button class="voice-btn male-active" id="vbM" onclick="setGender('male',this)"><span class="icon">♂</span>Gason</button>
+              <button class="voice-btn" id="vbF" onclick="setGender('female',this)"><span class="icon">♀</span>Fanm</button>
+              <button class="voice-btn" id="vbR" onclick="setGender('robot',this)"><span class="icon">🤖</span>FX</button>
+            </div>
+          </div>
+          <div>
+            <div class="panel-title">Vwaform</div>
+            <div class="wave-display">
+              <span class="wave-label" id="waveLbl">GASON</span>
+              <div class="wave-bars" id="waveBars">
+                <span style="height:6px"></span><span style="height:12px"></span>
+                <span style="height:8px"></span><span style="height:16px"></span>
+                <span style="height:10px"></span><span style="height:7px"></span>
+                <span style="height:14px"></span><span style="height:9px"></span>
+              </div>
+            </div>
+          </div>
+          <button class="speak-btn" onclick="doSpeak()">🎤 Pale / Speak</button>
+          <button class="stop-btn" onclick="doStop()">⏹ Kanpe / Stop</button>
+          <div>
+            <div class="panel-title">Telechaje Vwa</div>
+            <div style="border:1.5px dashed rgba(139,92,246,0.25);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--muted);font-size:0.8rem;line-height:1.6" onclick="showToast('Fonksyon sa ap vini!')">
+              ⬆ Klike ici · MP3 / WAV · Max 10MB
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FREE / PREMIUM -->
+<section id="freeSystem" style="padding:80px 5%;background:var(--bg)">
+  <div class="s-head">
+    <div class="s-label">Aksè</div>
+    <h2 class="s-title">Gratis oubyen Premium</h2>
+    <p class="s-sub">Kòmanse gratis oswa antre kòd ou pou aksè ilimite.</p>
+  </div>
+  <div class="fs-grid reveal">
+    <div class="fs-card">
+      <div class="fs-icon">🎬</div>
+      <div class="fs-title">Plan Gratis</div>
+      <p class="fs-desc">Chak moun ka kreye <strong>1 vidéo gratis</strong>. Apre sa, sistèm nan bloke kreyasyon lòt vidéo jouk ou achte yon plan premium.</p>
+      <span class="fs-badge free">1 Vidéo Gratis</span>
+    </div>
+    <div class="fs-card" style="border-color:rgba(245,158,11,0.3)">
+      <div class="fs-icon">⭐</div>
+      <div class="fs-title">Kòd Premium</div>
+      <p class="fs-desc">Si ou gen yon kòd espesyal, antre l pou ou ka kreye <strong>vidéo san limit</strong> san bezwen peye.</p>
+      <span class="fs-badge premium" id="premBadge">Vidéo Ilimite</span>
+      <div class="code-input-box">
+        <input type="text" class="code-input" id="premCode" placeholder="Antre kòd ou isit..." />
+        <button class="code-submit" onclick="checkCode()">Verifye</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="padding:100px 5%;background:var(--bg2)">
+  <div class="s-head">
+    <div class="s-label">Fonksyon</div>
+    <h2 class="s-title">Tout ou Bezwen pou Kreye</h2>
+    <p class="s-sub">Tout bagay ou bezwen pou pwodwi Tikomik animées HD pwofesyonèl, bèl ak sinematik.</p>
+  </div>
+  <div class="feat-grid reveal">
+    <div class="feat-card">
+      <div class="feat-num">01</div>
+      <div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+      <div class="feat-title">Vidéo AI 3D</div>
+      <p class="feat-desc">Pèsonaj 3D yo anime avèk mouvman reyèl ak emosyon. Bouch synkronize ak vwa ou otomatikman, san tèks sou ekran.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-num">02</div>
+      <div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></div>
+      <div class="feat-title">Vwa Fanm oubyen Gason</div>
+      <p class="feat-desc">Sistèm vwa avanse: vwa fanm natirèl, vwa gason pwofon, ak efè Robot FX. Chwazi selon pèsonaj ou.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-num">03</div>
+      <div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+      <div class="feat-title">3 Lang Disponib</div>
+      <p class="feat-desc">Kreyòl Ayisyen, Fransè, ak Anglè. Vwa a adapte otomatikman selon lang ou chwazi a nan studio a.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-num">04</div>
+      <div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+      <div class="feat-title">Bouch Animée</div>
+      <p class="feat-desc">Bouch pèsonaj la ouvri ak fèmen sou chak son — mimèt vwa reyèl la pandan lip sync natirèl.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-num">05</div>
+      <div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="feat-title">8 Pèsonaj 3D HD</div>
+      <p class="feat-desc">Biznisman, CEO Fanm, Gamer, Podcaster, Etudyan, Superhéros, Streamer ak Robot AI — tout an 3D reyèl.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-num">06</div>
+      <div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+      <div class="feat-title">Export HD 1080p</div>
+      <p class="feat-desc">Telechaje vidéo ou an 1080p HD. Konpatib TikTok, Instagram, YouTube ak Facebook san mak dlo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHARACTERS -->
+<section id="characters" style="padding:100px 5%;background:var(--bg)">
+  <div class="s-head">
+    <div class="s-label">Pèsonaj</div>
+    <h2 class="s-title">Koleksyon 3D Premium</h2>
+    <p class="s-sub">Pèsonaj bèl, modèn, stylé — reyèl 3D HD ak vwa fi oubyen gason disponib pou chak.</p>
+  </div>
+  <div class="chars-gallery reveal" id="charGallery"></div>
+</section>
+
+<!-- PLANS -->
+<section id="plans" style="padding:100px 5%;background:var(--bg2)">
+  <div class="s-head">
+    <div class="s-label">Abònman</div>
+    <h2 class="s-title">Chwazi Plan Ou</h2>
+    <p class="s-sub">Peye an USD oubyen HTG. Kòmanse kreye Tikomik pwofesyonèl kounye a.</p>
+  </div>
+  <div class="plans-grid">
+    <div class="plan-card reveal">
+      <div class="plan-tier">Plan Limité</div>
+      <div class="plan-price"><sup>$</sup>20</div>
+      <div class="plan-htg">Anviwon 1 500 HTG pa mwa</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>10 vidéo pa mwa</li>
+        <li>Pèsonaj debaz disponib</li>
+        <li>Export vidéo 720p</li>
+        <li>3 scènes disponib</li>
+        <li>Vwa AI debaz</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline" onclick="selectPlan('Limité $20')">Kòmanse →</button>
+    </div>
+    <div class="plan-card featured reveal">
+      <div class="plan-popular">⭐ Pi Popilè</div>
+      <div class="plan-tier">Plan Ilimité</div>
+      <div class="plan-price"><sup>$</sup>50</div>
+      <div class="plan-htg">Anviwon 5 000 HTG pa mwa</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>Vidéo ilimité chak mwa</li>
+        <li>Tout 8 pèsonaj 3D premium</li>
+        <li>Export HD 1080p san mak dlo</li>
+        <li>Tout 6 scènes disponib</li>
+        <li>Vwa fanm, gason ak Robot FX</li>
+        <li>Upload pwòp vwa ou</li>
+        <li>Sipò priyoritè WhatsApp</li>
+      </ul>
+      <button class="plan-btn plan-btn-solid" onclick="selectPlan('Ilimité $50')">Kòmanse Kounye a →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PAYMENT -->
+<section id="payment" style="padding:100px 5%;background:var(--bg)">
+  <div class="s-head">
+    <div class="s-label">Pèman</div>
+    <h2 class="s-title">Metòd Pèman Disponib</h2>
+    <p class="s-sub">Lokal oubyen entènasyonal — fasil ak rapid pou tout moun.</p>
+  </div>
+  <div class="pay-grid reveal">
+    <div class="pay-card" onclick="copyText('G-legacy@gmail.com','Adrès PayPal kopye!')">
+      <div class="pay-icon">💳</div>
+      <div class="pay-name">PayPal</div>
+      <div class="pay-detail">G-legacy@gmail.com</div>
+    </div>
+    <div class="pay-card" onclick="copyText('43 59 53 35','Nimewo Natcash kopye!')">
+      <div class="pay-icon">📱</div>
+      <div class="pay-name">Natcash</div>
+      <div class="pay-detail">43 59 53 35</div>
+    </div>
+    <div class="pay-card" onclick="showToast('Visa — Ap disponib bientôt!')">
+      <div class="pay-icon">💵</div>
+      <div class="pay-name">Visa Card</div>
+      <div class="pay-detail">Ap vini bientôt</div>
+    </div>
+    <div class="pay-card" onclick="showToast('Mastercard — Ap disponib bientôt!')">
+      <div class="pay-icon">🔴</div>
+      <div class="pay-name">Mastercard</div>
+      <div class="pay-detail">Ap vini bientôt</div>
+    </div>
+  </div>
+  <div class="wa-section reveal">
+    <div style="font-size:3rem;margin-bottom:16px">💬</div>
+    <h3>Konfime Pèman sou WhatsApp</h3>
+    <p>Apre ou fin peye, voye nou yon konfirmasyon dirèkteman sou WhatsApp. Nou ap aktive abònman ou nan mwens de 5 minit.</p>
+    <a href="https://wa.me/19043181164?text=Bonjou!%20Mwen%20fin%20peye%20pou%20abonnman%20Tikomik%20Studio!" target="_blank" class="wa-btn">
+      💬 +1 (904) 318-1164 — Konfime Pèman Ou
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="ft-brand">
+      <div class="ft-brand-name">Tikomik Studio</div>
+      <p>Platfòm AI nimewo 1 pou kreye Tikomik animées 3D an Kreyòl Ayisyen. Vwa fi ak gason. Kreye, anime epi telechaje fasil.</p>
+    </div>
+    <div class="ft-col">
+      <h5>Platfòm</h5>
+      <ul>
+        <li><a href="#studio">Studio AI</a></li>
+        <li><a href="#characters">Pèsonaj 3D</a></li>
+        <li><a href="#features">Fonksyon</a></li>
+      </ul>
+    </div>
+    <div class="ft-col">
+      <h5>Abònman</h5>
+      <ul>
+        <li><a href="#plans">Plan Limité $20</a></li>
+        <li><a href="#plans">Plan Ilimité $50</a></li>
+        <li><a href="#payment">Metòd Pèman</a></li>
+      </ul>
+    </div>
+    <div class="ft-col">
+      <h5>Sipò</h5>
+      <ul>
+        <li><a href="https://wa.me/19043181164" target="_blank">WhatsApp</a></li>
+        <li><a href="mailto:G-legacy@gmail.com">Imèl nou</a></li>
+        <li><a href="#payment">Konfime Pèman</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Tikomik Studio — Tout dwa rezève.</p>
+    <p>Fèt avèk ❤ pou Ayiti 🇭🇹</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── CHARACTERS DATA ─── */
+let _uid = 0;
+const CHARS = [
+  { id:'biz', name:'Businessman', type:'CEO / Direktè', accent:'#60A5FA', gender:'male',
+    skin:['#FFCBA4','#E89A6A','#C07048'], hair:'#2C1810', body:['#2A4A8A','#0E2040'], shirt:'rgba(240,246,255,0.93)', outfit:'suit' },
+  { id:'ceo', name:'Fanm CEO', type:'Direktris', accent:'#C084FC', gender:'female',
+    skin:['#FDBF94','#E89060','#C06838'], hair:'#5A1A06', body:['#6D28D9','#2D0A6A'], shirt:'rgba(255,235,255,0.9)', outfit:'dress', hairLong:true },
+  { id:'gam', name:'Gamer Pro', type:'Streamer', accent:'#34D399', gender:'male',
+    skin:['#D4A878','#B88048','#905830'], hair:'#0A0808', body:['#0D3A1A','#041408'], outfit:'hoodie' },
+  { id:'pod', name:'Podcaster', type:'Estidyo', accent:'#FCD34D', gender:'male',
+    skin:['#EAC09A','#CA9068','#A07048'], hair:'#3A2008', body:['#3A2808','#1A1204'], shirt:'rgba(255,245,210,0.88)', outfit:'casual' },
+  { id:'stu', name:'Etudyan', type:'Klas Modèn', accent:'#93C5FD', gender:'male',
+    skin:['#DCBA90','#BC9A70','#9C7A50'], hair:'#2A1A02', body:['#1E3A6E','#0A1A3C'], outfit:'hoodie' },
+  { id:'her', name:'Superhéros', type:'Comic Premium', accent:'#FB923C', gender:'male',
+    skin:['#D49060','#B47040','#944830'], hair:'#1C0028', body:['#7C1090','#3A0850'], outfit:'hero' },
+  { id:'str', name:'Streamer Fi', type:'Gaming Room', accent:'#C084FC', gender:'female',
+    skin:['#F5C4A8','#DFA080','#BF7858'], hair:'#7C14CC', body:['#2A1050','#100028'], outfit:'gaming', hairLong:true },
+  { id:'bot', name:'Robot AI', type:'Futuristik', accent:'#00E5FF', gender:'male',
+    skin:['#4A7A9A','#2A4A6A','#0A2A4A'], body:['#1A3A5A','#0A1A2A'], outfit:'robot' },
+];
+const SCENES = [
+  { name:'Biwo Modèn', sky:'linear-gradient(180deg,#080418 0%,#100622 100%)', color:'#100622' },
+  { name:'Podcast Studio', sky:'linear-gradient(180deg,#1A0A24 0%,#0A0414 100%)', color:'#0A0414' },
+  { name:'Gaming Room', sky:'linear-gradient(180deg,#0A1A08 0%,#04100A 100%)', color:'#041008' },
+  { name:'Kafé Modèn', sky:'linear-gradient(180deg,#1A1006 0%,#0E0A04 100%)', color:'#0E0A04' },
+  { name:'Vil Lannuit', sky:'linear-gradient(180deg,#080E1E 0%,#04081C 100%)', color:'#04081C' },
+  { name:'Scène Konsè', sky:'linear-gradient(180deg,#180A10 0%,#0E0408 100%)', color:'#0E0408' },
+];
+
+/* ─── SVG CHARACTER ─── */
+function genChar(c, w, h) {
+  const u = 'g' + (++_uid);
+  const isRobot = c.outfit === 'robot';
+  const metal = isRobot ? `<linearGradient id="mt${u}" x1="20%" y1="0%" x2="80%" y2="100%"><stop offset="0%" stop-color="#4A7A9A"/><stop offset="50%" stop-color="#2A4A6A"/><stop offset="100%" stop-color="#0A2A4A"/></linearGradient>` : '';
+
+  let body = '';
+  if (c.outfit==='suit') body = `<rect x="40" y="140" width="16" height="52" rx="7" fill="${c.body[1]}"/><rect x="64" y="140" width="16" height="52" rx="7" fill="${c.body[1]}"/><ellipse cx="50" cy="191" rx="14" ry="6" fill="#060C18"/><ellipse cx="72" cy="191" rx="14" ry="6" fill="#060C18"/><rect x="27" y="81" width="66" height="63" rx="10" fill="url(#bd${u})"/><rect x="50" y="81" width="20" height="55" rx="3" fill="${c.shirt}"/><polygon points="60,89 55,120 65,120" fill="${c.accent}" opacity="0.85"/><path d="M50 81 L27 108 L50 140Z" fill="${c.body[1]}" opacity="0.6"/><path d="M70 81 L93 108 L70 140Z" fill="${c.body[1]}" opacity="0.6"/><rect x="9" y="85" width="20" height="56" rx="8" fill="url(#bd${u})"/><rect x="91" y="85" width="20" height="56" rx="8" fill="url(#bd${u})"/><ellipse cx="19" cy="143" rx="10" ry="8" fill="url(#sk${u})"/><ellipse cx="101" cy="143" rx="10" ry="8" fill="url(#sk${u})"/>`;
+  else if (c.outfit==='dress') body = `<rect x="41" y="150" width="14" height="42" rx="6" fill="url(#sk${u})"/><rect x="65" y="150" width="14" height="42" rx="6" fill="url(#sk${u})"/><path d="M28 81 Q24 115 22 153 Q40 160 60 160 Q80 160 98 153 Q96 115 92 81Z" fill="url(#bd${u})"/><rect x="9" y="83" width="19" height="52" rx="8" fill="url(#bd${u})"/><rect x="92" y="83" width="19" height="52" rx="8" fill="url(#bd${u})"/><ellipse cx="18" cy="137" rx="9" ry="8" fill="url(#sk${u})"/><ellipse cx="101" cy="137" rx="9" ry="8" fill="url(#sk${u})"/>`;
+  else if (c.outfit==='hoodie') body = `<rect x="40" y="138" width="17" height="54" rx="7" fill="${c.body[1]}"/><rect x="63" y="138" width="17" height="54" rx="7" fill="${c.body[1]}"/><rect x="26" y="80" width="68" height="62" rx="12" fill="url(#bd${u})"/><line x1="60" y1="80" x2="60" y2="142" stroke="${c.body[1]}" stroke-width="2" opacity="0.35"/><rect x="8" y="84" width="20" height="54" rx="9" fill="url(#bd${u})"/><rect x="92" y="84" width="20" height="54" rx="9" fill="url(#bd${u})"/><ellipse cx="18" cy="140" rx="10" ry="8" fill="url(#sk${u})"/><ellipse cx="102" cy="140" rx="10" ry="8" fill="url(#sk${u})"/>`;
+  else if (c.outfit==='hero') body = `<path d="M28 82 Q8 120 14 175 Q32 160 60 164 Q88 160 106 175 Q112 120 92 82Z" fill="${c.body[1]}" opacity="0.75"/><rect x="40" y="140" width="17" height="52" rx="7" fill="${c.body[1]}"/><rect x="63" y="140" width="17" height="52" rx="7" fill="${c.body[1]}"/><rect x="27" y="82" width="66" height="62" rx="10" fill="url(#bd${u})"/><circle cx="60" cy="100" r="13" stroke="${c.accent}" stroke-width="2" fill="none" opacity="0.6"/><polygon points="60,91 56,107 64,107" fill="${c.accent}" opacity="0.9"/><rect x="8" y="86" width="21" height="54" rx="9" fill="url(#bd${u})"/><rect x="91" y="86" width="21" height="54" rx="9" fill="url(#bd${u})"/><ellipse cx="19" cy="142" rx="11" ry="9" fill="${c.body[0]}"/><ellipse cx="101" cy="142" rx="11" ry="9" fill="${c.body[0]}"/>`;
+  else if (c.outfit==='gaming') body = `<rect x="40" y="137" width="18" height="55" rx="7" fill="#1A2848"/><rect x="62" y="137" width="18" height="55" rx="7" fill="#1A2848"/><rect x="26" y="79" width="68" height="62" rx="12" fill="url(#bd${u})"/><path d="M26 93 L94 93" stroke="${c.accent}" stroke-width="1.5" opacity="0.4"/><rect x="8" y="83" width="20" height="54" rx="9" fill="url(#bd${u})"/><rect x="92" y="83" width="20" height="54" rx="9" fill="url(#bd${u})"/><ellipse cx="18" cy="140" rx="10" ry="8" fill="url(#sk${u})"/><ellipse cx="102" cy="140" rx="10" ry="8" fill="url(#sk${u})"/>`;
+  else if (c.outfit==='casual') body = `<rect x="41" y="140" width="16" height="52" rx="7" fill="${c.body[1]}"/><rect x="63" y="140" width="16" height="52" rx="7" fill="${c.body[1]}"/><rect x="28" y="81" width="64" height="62" rx="10" fill="url(#bd${u})"/><rect x="49" y="81" width="22" height="54" rx="3" fill="${c.shirt}"/><rect x="9" y="85" width="20" height="54" rx="8" fill="url(#bd${u})"/><rect x="91" y="85" width="20" height="54" rx="8" fill="url(#bd${u})"/><ellipse cx="19" cy="141" rx="10" ry="8" fill="url(#sk${u})"/><ellipse cx="101" cy="141" rx="10" ry="8" fill="url(#sk${u})"/>`;
+  else if (c.outfit==='robot') body = `<rect x="27" y="10" width="66" height="54" rx="8" fill="url(#mt${u})"/><rect x="32" y="20" width="22" height="16" rx="5" fill="#080C14"/><rect x="66" y="20" width="22" height="16" rx="5" fill="#080C14"/><rect x="34" y="22" width="18" height="12" rx="3" fill="${c.accent}" opacity="0.8"/><rect x="68" y="22" width="18" height="12" rx="3" fill="${c.accent}" opacity="0.8"/><rect x="37" y="46" width="46" height="10" rx="3" fill="#080C14"/><rect x="39" y="48" width="7" height="6" rx="1" fill="${c.accent}" opacity="0.9"/><rect x="48" y="48" width="7" height="6" rx="1" fill="${c.accent}" opacity="0.6"/><rect x="57" y="48" width="7" height="6" rx="1" fill="${c.accent}" opacity="0.9"/><rect x="66" y="48" width="7" height="6" rx="1" fill="${c.accent}" opacity="0.6"/><line x1="60" y1="10" x2="60" y2="2" stroke="${c.accent}" stroke-width="2.5"/><circle cx="60" cy="2" r="3.5" fill="${c.accent}"/><rect x="46" y="62" width="28" height="19" rx="4" fill="url(#mt${u})"/><rect x="25" y="79" width="70" height="62" rx="6" fill="url(#mt${u})"/><rect x="35" y="89" width="50" height="32" rx="4" fill="#08141E" opacity="0.85"/><circle cx="46" cy="103" r="6" fill="${c.accent}" opacity="0.9"/><circle cx="60" cy="103" r="6" fill="${c.accent}" opacity="0.7"/><circle cx="74" cy="103" r="6" fill="${c.accent}" opacity="0.9"/><circle cx="46" cy="103" r="3" fill="white" opacity="0.4"/><circle cx="60" cy="103" r="3" fill="white" opacity="0.3"/><circle cx="74" cy="103" r="3" fill="white" opacity="0.4"/><rect x="40" y="137" width="18" height="55" rx="4" fill="url(#mt${u})"/><rect x="62" y="137" width="18" height="55" rx="4" fill="url(#mt${u})"/><rect x="8" y="81" width="19" height="55" rx="5" fill="url(#mt${u})"/><rect x="93" y="81" width="19" height="55" rx="5" fill="url(#mt${u})"/>`;
+
+  const hairSvg = () => {
+    if (!c.hair) return '';
+    const base = `<path d="M31 36 Q34 7 60 5 Q86 7 89 36 Q78 17 60 19 Q42 17 31 36Z" fill="${c.hair}"/>`;
+    if (!c.hairLong) return base;
+    return base + `<path d="M30 36 Q23 72 26 102" stroke="${c.hair}" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.82"/><path d="M90 36 Q97 72 94 102" stroke="${c.hair}" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.82"/>`;
+  };
+
+  const head = isRobot ? '' : `
+<rect x="50" y="64" width="20" height="22" rx="8" fill="url(#sk${u})"/>
+<ellipse cx="60" cy="46" rx="30" ry="33" fill="url(#sk${u})"/>
+<ellipse cx="44" cy="33" rx="14" ry="11" fill="rgba(255,255,255,0.2)" transform="rotate(-26 44 33)"/>
+${hairSvg()}
+<ellipse cx="30" cy="46" rx="6" ry="8.5" fill="url(#sk${u})"/><ellipse cx="90" cy="46" rx="6" ry="8.5" fill="url(#sk${u})"/>
+<ellipse cx="30" cy="46" rx="3" ry="5.5" fill="${c.skin[2]}" opacity="0.3"/><ellipse cx="90" cy="46" rx="3" ry="5.5" fill="${c.skin[2]}" opacity="0.3"/>
+<ellipse cx="47" cy="44" rx="7.5" ry="8.5" fill="url(#ew${u})"/><ellipse cx="73" cy="44" rx="7.5" ry="8.5" fill="url(#ew${u})"/>
+<ellipse cx="48" cy="45" rx="4.5" ry="5" fill="${c.id==='str'?'#3C0068':'#2A1A0A'}"/><ellipse cx="74" cy="45" rx="4.5" ry="5" fill="${c.id==='str'?'#3C0068':'#2A1A0A'}"/>
+<ellipse cx="48" cy="45" rx="2.5" ry="3" fill="rgba(0,0,0,0.92)"/><ellipse cx="74" cy="45" rx="2.5" ry="3" fill="rgba(0,0,0,0.92)"/>
+<circle cx="46" cy="43" r="1.8" fill="white" opacity="0.88"/><circle cx="72" cy="43" r="1.8" fill="white" opacity="0.88"/>
+<path d="M40 35 Q47 30 55 33" stroke="${c.hair||'#2A1A0A'}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M65 33 Q73 30 80 35" stroke="${c.hair||'#2A1A0A'}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M57 53 Q60 58 63 53" stroke="${c.skin[2]}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.4"/>
+<path class="char-mouth" d="M51 63 Q60 70 69 63" stroke="${c.skin[2]}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+
+  return `<svg width="${w}" height="${h}" viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="sk${u}" cx="36%" cy="30%" r="70%"><stop offset="0%" stop-color="${c.skin[0]}"/><stop offset="55%" stop-color="${c.skin[1]}"/><stop offset="100%" stop-color="${c.skin[2]}"/></radialGradient>
+  <linearGradient id="bd${u}" x1="12%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="${c.body[0]}"/><stop offset="100%" stop-color="${c.body[1]}"/></linearGradient>
+  <radialGradient id="ew${u}" cx="28%" cy="25%" r="72%"><stop offset="0%" stop-color="white"/><stop offset="100%" stop-color="#c8d8ee"/></radialGradient>
+  ${metal}
+</defs>
+<ellipse cx="60" cy="197" rx="27" ry="5" fill="rgba(0,0,0,0.28)"/>
+${body}${head}</svg>`;
+}
+
+/* ─── VOICE ENGINE ─── */
+const Voice = {
+  voices:[], gender:'male', lang:'ht',
+  init() {
+    if (!window.speechSynthesis) return;
+    const load = () => { this.voices = speechSynthesis.getVoices(); };
+    speechSynthesis.addEventListener('voiceschanged', load);
+    load(); setTimeout(load, 700);
+  },
+  getBest() {
+    if (!this.voices.length) return null;
+    const tl = this.lang === 'en' ? 'en' : 'fr';
+    let pool = this.voices.filter(v => v.lang.toLowerCase().startsWith(tl));
+    if (!pool.length) pool = this.voices;
+    const fem = /female|woman|fiona|victoria|samantha|karen|amelie|zira|hazel|susan|sarah|anna|eva|alice|julie|lea|marie/i;
+    const mal = /male|man|david|james|daniel|fred|thomas|alex|jorge|pierre|paul/i;
+    if (this.gender === 'female') return pool.find(v => fem.test(v.name)) || pool[0];
+    if (this.gender === 'robot') return pool.find(v => /google|espeak/i.test(v.name)) || pool[0];
+    return pool.find(v => mal.test(v.name)) || pool[0];
+  },
+  speak(text) {
+    if (!window.speechSynthesis) { showToast('Vwa pa disponib sou navigatè sa a'); return; }
+    if (!text.trim()) { showToast('Ekri yon tèks dabò!'); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = this.getBest(); if (v) u.voice = v;
+    if (this.gender==='robot') { u.pitch=0.45; u.rate=1.1; u.lang='en-US'; }
+    else if (this.gender==='female') { u.pitch=1.38; u.rate=0.93; u.lang=this.lang==='en'?'en-US':'fr-FR'; }
+    else { u.pitch=0.82; u.rate=0.9; u.lang=this.lang==='en'?'en-US':'fr-FR'; }
+    u.onstart=startMouth; u.onend=stopMouth; u.onerror=stopMouth;
+    speechSynthesis.speak(u);
+  },
+  stop() { if (window.speechSynthesis) speechSynthesis.cancel(); stopMouth(); }
+};
+
+/* ─── MOUTH ANIM ─── */
+let _mT=null, _mO=false;
+function startMouth() {
+  document.getElementById('cvChar')?.classList.add('speaking');
+  document.getElementById('waveBars')?.classList.add('playing');
+  updateChip(true);
+  _mT = setInterval(() => {
+    _mO = !_mO;
+    document.querySelectorAll('#cvChar .char-mouth,#heroChar .char-mouth').forEach(m => {
+      if (_mO) { m.setAttribute('d','M51 63 Q60 77 69 63 Q60 68 51 63Z'); m.setAttribute('fill','rgba(50,8,4,0.75)'); }
+      else { m.setAttribute('d','M51 63 Q60 70 69 63'); m.setAttribute('fill','none'); }
+    });
+  }, 180);
+}
+function stopMouth() {
+  clearInterval(_mT); _mO=false;
+  document.getElementById('cvChar')?.classList.remove('speaking');
+  document.getElementById('waveBars')?.classList.remove('playing');
+  updateChip(false);
+  document.querySelectorAll('#cvChar .char-mouth').forEach(m=>{m.setAttribute('d','M51 63 Q60 70 69 63');m.setAttribute('fill','none');});
+}
+function updateChip(speaking) {
+  const chip = document.getElementById('voiceChip'); if (!chip) return;
+  const colors={male:'#60A5FA',female:'#F472B6',robot:'#00E5FF'};
+  chip.style.color = colors[Voice.gender]||'#A78BFA';
+  const labels={male:'Gason',female:'Fanm',robot:'Robot FX'};
+  chip.textContent = speaking ? '🎤 Ap Pale...' : ('🎤 Vwa ' + (labels[Voice.gender]||''));
+}
+
+/* ─── VOICE UI ─── */
+function setGender(g, btn) {
+  Voice.gender = g;
+  ['vbM','vbF','vbR'].forEach(id=>{const e=document.getElementById(id);if(e)e.className='voice-btn';});
+  const cls={male:'male-active',female:'female-active',robot:'robot-active'};
+  if (btn) btn.className='voice-btn '+(cls[g]||'');
+  const lbl={male:'GASON',female:'FANM',robot:'ROBOT'};
+  const wl=document.getElementById('waveLbl'); if(wl) wl.textContent=lbl[g]||g.toUpperCase();
+  const colors={male:'#60A5FA',female:'#F472B6',robot:'#00E5FF'};
+  document.querySelectorAll('#waveBars span').forEach(s=>s.style.background=colors[g]||'#A78BFA');
+  updateChip(false);
+  showToast('Vwa: ' + (lbl[g]||g));
+}
+function setLang(btn, lang) {
+  Voice.lang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const n={ht:'Kreyòl',fr:'Français',en:'English'};
+  showToast('Lang: ' + n[lang]);
+}
+function doSpeak() { Voice.speak(document.getElementById('userTxt')?.value||''); }
+function doStop() { Voice.stop(); showToast('Kanpe.'); }
+
+/* ─── BUILD PANELS ─── */
+let curCharIdx = 0;
+function buildCharList() {
+  const el = document.getElementById('charList'); if (!el) return;
+  CHARS.forEach((c,i) => {
+    const d = document.createElement('div');
+    d.className = 'char-item'+(i===0?' active':'');
+    d.innerHTML = `<div class="char-avatar" style="border-color:${c.accent}50">${genChar(c,32,52)}</div>
+      <div><div class="char-name">${c.name}</div><div class="char-type">${c.type}</div></div>`;
+    d.onclick = () => {
+      document.querySelectorAll('.char-item').forEach(x=>x.classList.remove('active'));
+      d.classList.add('active'); curCharIdx=i; loadChar(c); showToast('Pèsonaj: ' + c.name);
+    };
+    el.appendChild(d);
+  });
+}
+function loadChar(c) {
+  const el = document.getElementById('cvChar'); if (!el) return;
+  Voice.stop(); el.innerHTML = genChar(c,150,240);
+  const g = c.gender||'male';
+  setGender(g, document.getElementById(g==='female'?'vbF':'vbM'));
+}
+function buildSceneList() {
+  const el = document.getElementById('sceneList'); if (!el) return;
+  SCENES.forEach((s,i) => {
+    const d = document.createElement('div');
+    d.className = 'scene-item'+(i===0?' active':'');
+    d.innerHTML = `<div class="scene-swatch" style="background:${s.color}"></div>${s.name}`;
+    d.onclick = () => {
+      document.querySelectorAll('.scene-item').forEach(x=>x.classList.remove('active'));
+      d.classList.add('active');
+      const sky=document.getElementById('cvSky'); if(sky) sky.style.background=s.sky;
+      showToast('Scèn: ' + s.name);
+    };
+    el.appendChild(d);
+  });
+}
+function buildGallery() {
+  const el = document.getElementById('charGallery'); if (!el) return;
+  CHARS.forEach(c => {
+    const d = document.createElement('div'); d.className='char-card';
+    d.innerHTML = `<div class="cc-preview"><div class="cc-bg"></div><div class="cc-glow" style="background:${c.accent}25"></div><div class="cc-char">${genChar(c,70,115)}</div></div>
+      <div class="cc-info"><div class="cc-name">${c.name}</div><div class="cc-type">${c.type}</div><span class="cc-badge" style="color:${c.accent};border-color:${c.accent}40;background:${c.accent}12">3D HD</span></div>`;
+    d.onclick = () => showToast(c.name + ' — Chwazi nan Studio!');
+    el.appendChild(d);
+  });
+}
+function updateBubble() {
+  const txt = document.getElementById('userTxt')?.value||'';
+  const sp=document.getElementById('speechTX'), ph=document.getElementById('speechPH');
+  if (!sp||!ph) return;
+  if (txt.trim()) { ph.style.display='none'; sp.style.display='block'; sp.textContent=txt.substring(0,65)+(txt.length>65?'…':''); }
+  else { ph.style.display='block'; sp.style.display='none'; }
+}
+
+/* ─── FREE / PREMIUM SYSTEM ─── */
+let freeUsed = false;
+let premiumOn = false;
+const PCODE = 'Germain509';
+
+function checkCode() {
+  const code = document.getElementById('premCode')?.value?.trim();
+  if (code === PCODE) {
+    premiumOn = true;
+    showToast('Kòd valid! Aksè ilimite aktive!');
+    document.getElementById('premCode').value = '';
+    const badge = document.getElementById('premBadge');
+    if (badge) { badge.textContent='Aksè Ilimite Aktive'; badge.style.background='rgba(52,211,153,0.12)'; badge.style.color='#34D399'; badge.style.borderColor='rgba(52,211,153,0.3)'; }
+  } else if (code) {
+    showToast('Kòd la pa valid. Eseye ankò.');
+  }
+}
+
+/* ─── STUDIO ACTIONS ─── */
+function playAnim() {
+  const c = document.getElementById('cvChar');
+  if (c) { c.style.animation='none'; setTimeout(()=>c.style.animation='cvFloat 3.5s ease-in-out infinite',50); }
+  showToast('Animasyon jwe!');
+}
+function generateVideo() {
+  if (!premiumOn && freeUsed) {
+    showToast('Ou fin itilize videyo gratis ou. Chwazi yon plan!');
+    setTimeout(()=>go('#plans'),1500); return;
+  }
+  Voice.stop();
+  const txt = document.getElementById('userTxt')?.value||'';
+  showToast('AI ap jenere videyo...');
+  let w=0, fill=document.getElementById('pFill');
+  const iv = setInterval(()=>{
+    w+=2.5; if(fill) fill.style.width=w+'%';
+    if (w>=100) {
+      clearInterval(iv);
+      if (!premiumOn) freeUsed=true;
+      setTimeout(()=>{ showToast('Videyo prè! Pèsonaj ap pale...'); if(txt.trim()) Voice.speak(txt); },300);
+      setTimeout(()=>{ if(fill) fill.style.width='0%'; },5000);
+    }
+  },55);
+}
+function downloadVideo() {
+  if (!premiumOn && freeUsed && !document.getElementById('userTxt')?.value) {
+    showToast('Jenere yon videyo dabò!'); return;
+  }
+  showToast('Telechajman kòmanse!');
+  const c = CHARS[curCharIdx];
+  const txt = document.getElementById('userTxt')?.value||'';
+  const content = `Tikomik Studio v2.0\n${'='.repeat(25)}\nPèsonaj: ${c.name} (${c.type})\nVwa: ${Voice.gender==='female'?'Fanm':Voice.gender==='robot'?'Robot FX':'Gason'}\nLang: ${Voice.lang.toUpperCase()}\nTèks: ${txt||'Okenn tèks'}\nFormat: MP4 HD 1080p\nDat: ${new Date().toLocaleDateString()}\n\nMèsi pou itilize Tikomik Studio!\nWhatsApp: +1 (904) 318-1164`;
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(content);
+  a.download = 'Tikomik_'+c.id+'.txt'; a.click();
+}
+function selectPlan(p) { showToast('Plan '+p+' chwazi!'); setTimeout(()=>go('#payment'),1400); }
+function copyText(txt, msg) { navigator.clipboard.writeText(txt).then(()=>showToast(msg)).catch(()=>showToast(msg+': '+txt)); }
+function go(sel) { document.querySelector(sel)?.scrollIntoView({behavior:'smooth'}); }
+function closeMob() { document.getElementById('mobMenu')?.classList.remove('open'); }
+function showToast(msg) {
+  const t=document.getElementById('toast'); if(!t) return;
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ─── LANG SYSTEM ─── */
+const LANGS = {
+  ht:{ sub:'Chwazi yon pèsonaj 3D, ekri tèks ou, epi li pale natirèlman an Kreyòl, Fransè oubyen Anglè — tankou Plotagon.', stTitle:'Editè Tikomik Pwofesyonèl', stSub:'Chwazi pèsonaj ou, ekri tèks ou — li pale otomatikman, bouch anime, san tèks sou ekran.' },
+  fr:{ sub:"Choisissez un personnage 3D, écrivez votre texte — il parle en créole, français ou anglais avec synchronisation labiale.", stTitle:'Éditeur Tikomik Professionnel', stSub:"Choisissez votre personnage, écrivez votre texte — il parle automatiquement, bouche animée, sans texte à l'écran." },
+  en:{ sub:'Choose a 3D character, write your text — it speaks in Creole, French or English with natural mouth sync.', stTitle:'Professional Tikomik Editor', stSub:'Choose your character, write your text — the character speaks automatically, mouth animates, no text on screen.' }
+};
+function chooseLang(l) {
+  document.getElementById('langModal').style.display='none';
+  Voice.lang = l;
+  const t = LANGS[l];
+  const sub=document.getElementById('htSub'); if(sub) sub.textContent=t.sub;
+  const stT=document.getElementById('stTitle'); if(stT) stT.textContent=t.stTitle;
+  const stS=document.getElementById('stSub'); if(stS) stS.textContent=t.stSub;
+}
+
+/* ─── SCROLL REVEAL ─── */
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);} });
+},{threshold:0.07});
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  Voice.init();
+  buildCharList(); buildSceneList(); buildGallery();
+  loadChar(CHARS[0]);
+  const hero=document.getElementById('heroChar');
+  if(hero) hero.innerHTML=genChar(CHARS[0],115,182);
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+  updateBubble();
+});
+</script>
+</body>
+</html>
